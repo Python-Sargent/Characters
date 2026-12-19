@@ -56,13 +56,23 @@ characters.api.add_step(function(player, dtime)
         player:stop_animation("walk")
     end
 
+    if moving.y and characters_default.submerged(player) and not characters_default.crawlable(player) then
+        if cont.movement_y > 0.001 then
+            characters.animate(player, {name="swim", speed=spd(speed)*swimspeed, loop=true})
+        elseif cont.movement_y < -0.001 then
+            characters.animate(player, {name="swim", speed=-spd(speed)*swimspeed, loop=true})
+        end
+    else
+        player:stop_animation("swim")
+    end
+
     if moving.x and not (characters_default.submerged(player) or characters_default.crawlable(player)) then
         characters.animate(player, {name="strafe", speed=spd(speed)*strafespeed, loop=true})
     else
         player:stop_animation("strafe")
     end
 
-    if core.settings:get_bool("characters_allow_crawl", true) and characters_default.crawlable(player) then
+    if characters_default.crawlable(player) then
         if moving.x then
             if cont.movement_y > 0.001 then
                 characters.animate(player, {name="crawl", speed=spd(speed)*crawlspeed, loop=true})
@@ -78,6 +88,7 @@ characters.api.add_step(function(player, dtime)
 
     if not (moving.x or moving.y) then
         if characters_default.submerged(player) then
+            player:stop_animation("idle")
             characters.animate(player, {name="swim_idle", speed=5, loop=true})
         else
             player:stop_animation("swim_idle")

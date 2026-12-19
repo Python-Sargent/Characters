@@ -55,6 +55,7 @@ characters_default.wading = function(player)
 end
 
 characters_default.crawlable = function(player)
+    if (not core.settings:get_bool("characters_allow_crawl", true)) then return end
     local eyes = core.get_node(vector.offset(player:get_pos(), 0, 1.5, 0))
     local feet = core.get_node(player:get_pos())
     return core.registered_nodes[eyes.name].walkable and not core.registered_nodes[feet.name].walkable
